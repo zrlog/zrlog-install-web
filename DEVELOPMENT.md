@@ -97,4 +97,6 @@ yarn start
 
 ## 发布认证
 
+普通构建使用 `./mvnw -PnodeBuild package`。发布工作流通过 `-Pcentral-publish` 加载 Sonatype 扩展，先执行 `validate`，失败时仅重试一次校验。需要验证发布包时运行 `python3 scripts/check-release-bundle.py`，脚本使用空的本地仓库检查普通构建是否加载发布扩展，再关闭签名和上传，验证发布包内容。
+
 Maven 3.10 起会按仓库 origin 校验凭证；`central` 默认关联的下载域名与 Sonatype 发布域名不同。发布工作流读取实际 Maven 版本，3.10 及以上使用 settings 1.3.0，并为 `central` 显式声明 `https://central.sonatype.com`；旧 Maven 保留 settings 1.0.0，避免不支持 `repositoryOrigins` 的警告。升级 Maven 时须验证 HTTP 认证上传，文件仓库部署无法覆盖凭证校验。
