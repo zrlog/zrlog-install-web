@@ -36,6 +36,17 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-frontend-
 
+      - name: Build and test the installer
+        run: bash -e shell/install-compile-frontend.sh
+
+      - name: Resolve the Central publishing extension
+        run: |
+          # Retry only the read-only resolution step. Never replay a deployment.
+          if ! ./mvnw -B -ntp -e -U -Pcentral-publish validate; then
+            sleep 10
+            ./mvnw -B -ntp -e -U -Pcentral-publish validate
+          fi
+
       - name: Generate settings.xml
         run: |
           # Maven 3.10+ requires an explicit Sonatype origin for central credentials.
@@ -73,7 +84,6 @@ jobs:
 
       - name: Build and Deploy to Maven Central
         run: |
-          bash -e shell/install-compile-frontend.sh
-          ./mvnw -U clean deploy -s $GITHUB_WORKSPACE/settings.xml -Dmaven.test.skip=false -DskipTests=false -Dgpg.passphrase=${{ secrets.GPG_PASSPHRASE }}
+          ./mvnw -U -Pcentral-publish clean deploy -s "$GITHUB_WORKSPACE/settings.xml" -Dmaven.test.skip=false -DskipTests=false -Dgpg.passphrase=${{ secrets.GPG_PASSPHRASE }}
         env:
           GPG_TTY: $(tty)

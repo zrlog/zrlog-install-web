@@ -17,9 +17,9 @@ NS = {"m": "http://maven.apache.org/POM/4.0.0"}
 
 def main():
     model = ET.parse(ROOT / "pom.xml").getroot()
-    publisher = next(plugin for plugin in model.findall("m:build/m:plugins/m:plugin", NS)
-                     if plugin.findtext("m:artifactId", namespaces=NS) == "central-publishing-maven-plugin")
-    if publisher.findtext("m:version", namespaces=NS) != "0.12.0":
+    publisher = model.find("m:profiles/m:profile[m:id='central-publish']/m:build/m:plugins/"
+                           "m:plugin[m:artifactId='central-publishing-maven-plugin']", NS)
+    if publisher is None or publisher.findtext("m:version", namespaces=NS) != "0.12.0":
         raise AssertionError("Bundle check requires verified Central Publishing 0.12.0 skipUpload support")
     artifact = model.findtext("m:artifactId", namespaces=NS)
     version = model.findtext("m:version", namespaces=NS).removesuffix("-SNAPSHOT") + "-bundle-check"
@@ -37,10 +37,14 @@ def main():
         settings.write_text('<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"/>', encoding="utf-8")
         command = [str(project / "mvnw"), "-B", "-ntp", "-s", str(settings), "-gs", str(settings),
                    f"-Dmaven.repo.local={directory / 'repository'}"]
+        # Use a fresh repository so the check cannot pass because CI already cached the publisher.
+        subprocess.run(command + ["-PnodeBuild", "validate"], cwd=project, check=True)
+        if (directory / "repository/org/sonatype/central/central-publishing-maven-plugin").exists():
+            raise AssertionError("The installer build resolved the publishing extension")
         subprocess.run(command + ["org.codehaus.mojo:versions-maven-plugin:2.21.0:set",
                                   f"-DnewVersion={version}", "-DgenerateBackupPoms=false",
                                   "-DupdateBuildOutputTimestamp=false"], cwd=project, check=True)
-        subprocess.run(command + ["-PnodeBuild", "clean", "deploy", "-DskipTests", "-Dgpg.skip=true",
+        subprocess.run(command + ["-PnodeBuild,central-publish", "clean", "deploy", "-DskipTests", "-Dgpg.skip=true",
                                   "-DskipUpload=true", "-DignorePublishedComponents=false",
                                   "-DcentralBaseUrl=http://127.0.0.1:9"], cwd=project, check=True)
         bundle = project / "target/central-publishing/central-bundle.zip"
