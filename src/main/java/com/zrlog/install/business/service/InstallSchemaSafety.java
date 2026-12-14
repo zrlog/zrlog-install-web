@@ -27,6 +27,8 @@ final class InstallSchemaSafety {
                     "log_extension_index",
                     "comment",
                     "log_version",
+                    "log_draft",
+                    "log_publication",
                     "website",
                     "assistant_task",
                     "assistant_task_run",
@@ -35,7 +37,8 @@ final class InstallSchemaSafety {
             "SELECT name FROM sqlite_master "
                     + "WHERE type IN ('table','view') AND lower(name) IN ("
                     + "'link','lognav','plugin','tag','type','user','user_passkey','user_passkey_challenge',"
-                    + "'log','log_extension_index','comment','log_version','website','assistant_task','assistant_task_run','assistant_notice_read')";
+                    + "'log','log_extension_index','comment','log_version','log_draft','log_publication','website',"
+                    + "'assistant_task','assistant_task_run','assistant_notice_read')";
 
     private InstallSchemaSafety() {}
 

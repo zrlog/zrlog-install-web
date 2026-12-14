@@ -300,6 +300,40 @@ CREATE TABLE `log_version`
 
 
 #
+# Structure for table "log_draft"
+#
+
+CREATE TABLE IF NOT EXISTS `log_draft`
+(
+    `id`           int(11) NOT NULL AUTO_INCREMENT,
+    `log_id`       int(11) NOT NULL,
+    `user_id`      int(11) NOT NULL,
+    `base_version` int(11) NOT NULL,
+    `draft_json`   longtext NOT NULL,
+    `createdAt`    datetime(3) DEFAULT NULL,
+    `updatedAt`    datetime(3) DEFAULT NULL,
+    `version`      bigint NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `log_draft_article_user` (`log_id`, `user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `log_publication`
+(
+    `id`              int(11) NOT NULL AUTO_INCREMENT,
+    `user_id`         int(11) NOT NULL,
+    `publish_id`      varchar(36) NOT NULL,
+    `log_id`          int(11) NOT NULL DEFAULT 0,
+    `article_version` int(11) NOT NULL DEFAULT 0,
+    `state`           varchar(16) NOT NULL,
+    `started_at`      bigint NOT NULL,
+    `createdAt`       datetime(3) DEFAULT NULL,
+    `updatedAt`       datetime(3) DEFAULT NULL,
+    `version`         bigint NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `log_publication_request` (`user_id`, `publish_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+#
 # Structure for table "website"
 #
 
@@ -377,6 +411,7 @@ CREATE TABLE IF NOT EXISTS `user_access_token` (
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE UNIQUE INDEX `user_access_token_hash` ON `user_access_token` (`tokenHash`);
+CREATE UNIQUE INDEX `user_access_token_identifier` ON `user_access_token` (`id`);
 CREATE INDEX `user_access_token_user` ON `user_access_token` (`userId`);
 
 CREATE TABLE IF NOT EXISTS `assistant_task` (
