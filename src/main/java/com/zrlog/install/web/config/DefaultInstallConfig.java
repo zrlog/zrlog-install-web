@@ -67,7 +67,7 @@ public class DefaultInstallConfig implements InstallConfig {
 
     @Override
     public String getZrLogSqlVersion() {
-        return "32";
+        return "35";
     }
 
     @Override

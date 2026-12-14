@@ -113,6 +113,8 @@ public class InstallServiceDatabaseTest {
                             "log_extension_index",
                             "comment",
                             "log_version",
+                            "log_draft",
+                            "log_publication",
                             "website")) {
                 assertNotNull(table, dao.queryFirstObj("select count(1) from `" + table + "`"));
             }
@@ -121,6 +123,11 @@ public class InstallServiceDatabaseTest {
                             ? "select count(*) from sqlite_master where type='index' and name in ('log_public_order','log_public_sticky','log_public_type','logId')"
                             : "select count(*) from INFORMATION_SCHEMA.INDEXES where lower(INDEX_NAME) in ('log_public_order','log_public_sticky','log_public_type','logid')";
             assertEquals(4L, ((Number) dao.queryFirstObj(publicIndexes)).longValue());
+            assertDraftSchema(dao);
+            String token =
+                    "insert into user_access_token(id,userId,name,tokenHash,scope,resource,authVersion,expiresAt,revoked) values('same',1,'fixture',?,'read','fixture',0,1,0)";
+            dao.execute(token, "first");
+            assertThrows(SQLException.class, () -> dao.execute(token, "second"));
             if (database.isSqlite()) {
                 String commentPlan =
                         dao.queryListWithParams(
@@ -183,7 +190,7 @@ public class InstallServiceDatabaseTest {
                     ((Number) dao.queryFirstObj("select count(1) from `user_passkey_challenge`"))
                             .longValue());
             assertEquals(
-                    "31",
+                    config.getZrLogSqlVersion(),
                     dao.queryFirstObj(
                             "select `value` from `website` where `name`='zrlogSqlVersion'"));
             assertEquals(
@@ -277,6 +284,20 @@ public class InstallServiceDatabaseTest {
                         "config:running",
                         "config:complete"),
                 eventTrace(events));
+    }
+
+    private static void assertDraftSchema(DAO dao) throws SQLException {
+        assertEquals(
+                0L, ((Number) dao.queryFirstObj("select count(*) from log_draft")).longValue());
+        String insert =
+                "insert into log_draft(log_id,user_id,base_version,draft_json) values(?,?,?,?)";
+        String snapshot = "{\"title\":\"草稿𠮷\"}";
+        dao.execute(insert, 1, 1, 0, snapshot);
+        assertThrows(SQLException.class, () -> dao.execute(insert, 1, 1, 1, "{}"));
+        assertEquals(
+                snapshot,
+                dao.queryFirstObj(
+                        "select draft_json from log_draft where id>0 and log_id=1 and user_id=1 and base_version=0 and version=0"));
     }
 
     @Test
