@@ -93,7 +93,7 @@ public class DefaultInstallConfig implements InstallConfig {
     @Override
     public String getJdbcUrlQueryStr(String dbType, Map<String, String[]> paramMap) {
         if (Objects.equals(dbType, "mysql")) {
-            return "characterEncoding=utf8&allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=GMT";
+            return "characterEncoding=utf8&allowPublicKeyRetrieval=true&useSSL=false";
         }
         return "";
     }
