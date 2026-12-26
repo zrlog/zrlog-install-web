@@ -4,7 +4,6 @@ import {App, ConfigProvider} from "antd";
 import AppBase from "./AppBase";
 import {useEffect, useLayoutEffect, useState} from "react";
 import EnvUtils from "./utils/env-utils";
-import {BrowserRouter} from "react-router-dom";
 import {legacyLogicalPropertiesTransformer, StyleProvider} from "@ant-design/cssinjs";
 import {createRoot} from "react-dom/client";
 import {getRes, resourceKey} from "./utils/constants";
@@ -81,12 +80,10 @@ const Index = () => {
             {...themeConfig}
         >
             <App>
-                <BrowserRouter>
-                    <StyleProvider transformers={[legacyLogicalPropertiesTransformer]}>
-                        <MaterialStyles/>
-                        <AppBase/>
-                    </StyleProvider>
-                </BrowserRouter>
+                <StyleProvider transformers={[legacyLogicalPropertiesTransformer]}>
+                    <MaterialStyles/>
+                    <AppBase/>
+                </StyleProvider>
             </App>
         </ConfigProvider>
         </UiIconProvider>

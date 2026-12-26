@@ -13,6 +13,17 @@ const createCraConfig = require("react-scripts/config/webpackDevServer.config");
 const paths = require("react-scripts/config/paths");
 const adaptConfig = require("./dev-server-config.cjs");
 
+test("webpack can render build errors and inline SVG styles with the resolved DOM utilities", () => {
+    const PrettyError = require("pretty-error");
+    const { optimize } = require("svgo");
+    const message = new PrettyError().render(new Error("Template compilation failed"));
+    assert.match(message, /Template compilation failed/);
+
+    const svg = optimize('<svg xmlns="http://www.w3.org/2000/svg"><style>.logo{fill:red}</style><rect class="logo" width="30" height="35"/></svg>');
+    assert.doesNotMatch(svg.data, /<style/);
+    assert.match(svg.data, /fill(?::|=")red/);
+});
+
 function requestWithCa(protocol, port, pathname, headers, ca) {
     return new Promise((resolve, reject) => {
         const client = protocol === "https" ? https : http;
