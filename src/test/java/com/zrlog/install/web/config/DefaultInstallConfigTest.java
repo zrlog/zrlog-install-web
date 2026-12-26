@@ -55,7 +55,7 @@ public class DefaultInstallConfigTest {
         DefaultInstallConfig config = new DefaultInstallConfig();
 
         assertEquals(
-                "characterEncoding=utf8&allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=GMT",
+                "characterEncoding=utf8&allowPublicKeyRetrieval=true&useSSL=false",
                 config.getJdbcUrlQueryStr("mysql", Collections.emptyMap()));
         assertEquals("", config.getJdbcUrlQueryStr("sqlite", Collections.emptyMap()));
     }
